@@ -1,42 +1,68 @@
+/* ************************************************************************** */
+/*                                                                            */
+/*                                                        :::      ::::::::   */
+/*   game.c                                             :+:      :+:    :+:   */
+/*                                                    +:+ +:+         +:+     */
+/*   By: migueltolino <migueltolino@student.42.fr>  +#+  +:+       +#+        */
+/*                                                +#+#+#+#+#+   +#+           */
+/*   Created: 2026/11/13 12:00:00 by migueltolino      #+#    #+#             */
+/*   Updated: 2026/11/13 12:00:00 by migueltolino     ###   ########.fr       */
+/*                                                                            */
+/* ************************************************************************** */
+
 #include "so_long.h"
 
-void init_game(t_game *game, t_map *map, t_mlx *mlx)
+void	init_graphics(t_game *game)
 {
-    game->map = map;
-    game->mlx = mlx;
-    mlx->win_height = HEIGHT_SCREEN;
-    mlx->win_width = WIDTH_SCREEN;
-    game->player.x = 0;
-    game->player.y = 0;
-    game->collectibles = 0;
-    game->moves = 0;
-    init_mlx(mlx);
+	int	width;
+	int	height;
 
-    for (int y = 0; y < map->height; y++)
-    {
-        for (int x = 0; x < map->width; x++)
-        {
-            if (map->map[y][x] == 'P')
-            {
-                game->player.x = x;
-                game->player.y = y;
-            }
-            else if (map->map[y][x] == 'C')
-            {
-                game->collectibles++;
-            }
-        }
-    }
+	width = game->map.width * game->tile;
+	height = game->map.height * game->tile;
+	game->mlx = mlx_init();
+	if (!game->mlx)
+		error_exit(game, "Could not initialize MiniLibX");
+	load_sprites(game);
+	game->win = mlx_new_window(game->mlx, width, height, WIN_TITLE);
+	if (!game->win)
+		error_exit(game, "Could not create the window");
+	game->frame.ptr = mlx_new_image(game->mlx, width, height);
+	if (!game->frame.ptr)
+		error_exit(game, "Could not create the frame buffer");
+	game->frame.addr = mlx_get_data_addr(game->frame.ptr, &game->frame.bpp,
+			&game->frame.line, &game->frame.endian);
 }
 
-int game_loop(t_game *game)
+static void	print_moves(t_game *game, char *prefix)
 {
-    render_game(game);
-    while (1)
-    {
-        mlx_hook(game->mlx->win, ON_KEYDOWN, 0, handle_key_press, game);
-        mlx_hook(game->mlx->win, ON_DESTROY, 0, close_game, game);
-        mlx_loop(game->mlx->mlx);
-    }
-    return 0;
+	ft_putstr_fd(prefix, STDOUT_FILENO);
+	ft_putnbr_fd(game->moves, STDOUT_FILENO);
+	ft_putchar_fd('\n', STDOUT_FILENO);
+}
+
+int	move_player(t_game *game, int dx, int dy)
+{
+	int		x;
+	int		y;
+	char	dest;
+
+	x = game->player.x + dx;
+	y = game->player.y + dy;
+	dest = game->map.grid[y][x];
+	if (dest == '1' || (dest == 'E' && game->collectibles > 0))
+		return (0);
+	if (dest == 'C')
+		game->collectibles--;
+	game->map.grid[game->player.y][game->player.x] = '0';
+	game->map.grid[y][x] = 'P';
+	game->player.x = x;
+	game->player.y = y;
+	game->moves++;
+	if (dest == 'E')
+	{
+		print_moves(game, "You win! Total moves: ");
+		close_game(game);
+	}
+	print_moves(game, "Moves: ");
+	return (1);
 }

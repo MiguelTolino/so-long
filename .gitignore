@@ -55,3 +55,7 @@ dkms.conf
 .vscode/
 
 so_long
+
+# Build output
+obj/
+tests/check_map

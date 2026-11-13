@@ -1,45 +1,39 @@
+/* ************************************************************************** */
+/*                                                                            */
+/*                                                        :::      ::::::::   */
+/*   main.c                                             :+:      :+:    :+:   */
+/*                                                    +:+ +:+         +:+     */
+/*   By: migueltolino <migueltolino@student.42.fr>  +#+  +:+       +#+        */
+/*                                                +#+#+#+#+#+   +#+           */
+/*   Created: 2026/11/13 12:00:00 by migueltolino      #+#    #+#             */
+/*   Updated: 2026/11/13 12:00:00 by migueltolino     ###   ########.fr       */
+/*                                                                            */
+/* ************************************************************************** */
+
 #include "so_long.h"
 
-// Function to validate the map file extension
-int validate_map_file(const char *filename)
+static void	check_extension(t_game *game, char *path)
 {
-    const char *extension = ft_strrchr(filename, '.');
-    if (!extension || ft_strncmp(extension, ".ber", 4) != 0)
-    {
-        perror("Error: Invalid map file");
-        return 1;
-    }
-    return 0;
+	size_t	len;
+
+	len = ft_strlen(path);
+	if (len <= 4 || ft_strncmp(path + len - 4, ".ber", 5) != 0)
+		error_exit(game, "The map file must have the .ber extension");
 }
 
-int main(int argc, char **argv)
+int	main(int argc, char **argv)
 {
-    t_game game;
-    t_map map;
-    t_mlx mlx;
+	t_game	game;
 
-    if (argc != 2)
-    {
-        fprintf(stderr, "Usage: %s <map_file>\n", argv[0]);
-        return 1;
-    }
-
-    if (validate_map_file(argv[1]) != 0)
-    {
-        return 1;
-    }
-
-    map = parse_map(argv[1]);
-    if (map.map == NULL)
-    {
-        return 1;
-    }
-
-    init_game(&game, &map, &mlx);
-    load_sprites(&mlx);
-    adjust_window_size(&game);
-    create_window_and_image(&mlx);
-    game_loop(&game);
-    cleanup(&map, &mlx);
-    return 0;
+	ft_bzero(&game, sizeof(game));
+	if (argc != 2)
+		error_exit(&game, "Usage: ./so_long <map.ber>");
+	check_extension(&game, argv[1]);
+	parse_map(&game, argv[1]);
+	validate_map(&game);
+	init_graphics(&game);
+	setup_hooks(&game);
+	render_game(&game);
+	mlx_loop(game.mlx);
+	return (0);
 }
