@@ -6,8 +6,8 @@
 
 cd "$(dirname "$0")/.." || exit 1
 
-CHECK=./tests/check_map
-GAME=./so_long
+CHECK=${CHECK:-./tests/check_map}
+GAME=${GAME:-./so_long}
 TMP=$(mktemp -d)
 trap 'rm -rf "$TMP"' EXIT
 

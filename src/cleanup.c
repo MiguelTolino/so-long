@@ -43,12 +43,15 @@ static void	destroy_images(t_game *game)
 
 void	cleanup(t_game *game)
 {
+	if (game->clear_extra)
+		game->clear_extra(game);
 	free_grid(&game->map);
 	if (game->mlx)
 	{
 		destroy_images(game);
 		if (game->win)
 			mlx_destroy_window(game->mlx, game->win);
+		mlx_destroy_display(game->mlx);
 		free(game->mlx);
 		game->mlx = NULL;
 	}

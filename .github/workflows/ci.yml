@@ -14,6 +14,8 @@ jobs:
         run: make
       - name: Map tests (with leak checks)
         run: LEAKS=1 make test
+      - name: Bonus tests (with leak checks)
+        run: LEAKS=1 make test-bonus
 
   norminette:
     runs-on: ubuntu-latest
@@ -24,5 +26,5 @@ jobs:
           python-version: "3.12"
       - name: Install norminette
         run: pip install norminette
-      - name: Check the Norm on src/
-        run: norminette src
+      - name: Check the Norm on src/ and bonus/
+        run: norminette src bonus

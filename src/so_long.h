@@ -101,15 +101,17 @@ typedef struct s_flood
 
 typedef struct s_game
 {
-	t_map	map;
-	void	*mlx;
-	void	*win;
-	t_img	frame;
-	t_img	sprites[SPR_COUNT];
-	t_pos	player;
-	int		tile;
-	int		collectibles;
-	int		moves;
+	struct s_bonus	*bonus;
+	void			(*clear_extra)(struct s_game *game);
+	t_map			map;
+	void			*mlx;
+	void			*win;
+	t_img			frame;
+	t_img			sprites[SPR_COUNT];
+	t_pos			player;
+	int				tile;
+	int				collectibles;
+	int				moves;
 }	t_game;
 
 void	error_exit(t_game *game, char *msg);

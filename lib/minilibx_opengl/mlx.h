@@ -129,6 +129,9 @@ int	mlx_destroy_window(void *mlx_ptr, void *win_ptr);
 
 int	mlx_destroy_image(void *mlx_ptr, void *img_ptr);
 
+/* After destroying windows, release images/callbacks before freeing mlx_ptr. */
+int     mlx_destroy_display(void *mlx_ptr);
+
 /*
 **  generic hook system for all events, and minilibX functions that
 **    can be hooked. Some macro and defines from X11/X.h are needed here.

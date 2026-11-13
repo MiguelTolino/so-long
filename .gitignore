@@ -55,7 +55,9 @@ dkms.conf
 .vscode/
 
 so_long
+so_long_bonus
 
 # Build output
 obj/
 tests/check_map
+tests/check_bonus

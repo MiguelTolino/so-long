@@ -13,6 +13,8 @@ CFLAGS+= -DSTRINGPUTX11
 
 all: $(NOM)
 
+$(OBJ): mlx_int.h mlx.h mlx_new_window.h
+
 $(NOM):	$(OBJ)
 	ar -r $(NOM) $(OBJ)
 	ranlib $(NOM)

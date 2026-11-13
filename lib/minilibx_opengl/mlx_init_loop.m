@@ -52,6 +52,8 @@ void *mlx_init()
   new_mlx->img_list = NULL;
   new_mlx->loop_hook = NULL;
   new_mlx->loop_hook_data = NULL;
+  new_mlx->loop_timer = NULL;
+  new_mlx->loop_observer = NULL;
   new_mlx->main_loop_active = 0;
 
   new_mlx->appid = [NSApplication sharedApplication];
@@ -106,6 +108,7 @@ void mlx_loop(mlx_ptr_t *mlx_ptr)
 
   observer = CFRunLoopObserverCreate(NULL, kCFRunLoopBeforeTimers, true, 0, do_loop_flush, &ocontext);
   CFRunLoopAddObserver(CFRunLoopGetMain(), observer, kCFRunLoopCommonModes);
+  mlx_ptr->loop_observer = observer;
 
   //  [[[MlxLoopHookObj alloc] initWithPtr:mlx_ptr] performSelector:@selector(do_loop_hook) withObject:nil afterDelay:0.0];
 
@@ -175,7 +178,8 @@ int mlx_loop_hook(mlx_ptr_t *mlx_ptr, void (*fct)(void *), void *param)
   if (mlx_ptr->loop_hook != NULL)
     {
       CFRunLoopTimerInvalidate(mlx_ptr->loop_timer);
-      [(id)(mlx_ptr->loop_timer) release];
+      CFRelease(mlx_ptr->loop_timer);
+      mlx_ptr->loop_timer = NULL;
     }
 
   mlx_ptr->loop_hook = fct;
@@ -188,5 +192,21 @@ int mlx_loop_hook(mlx_ptr_t *mlx_ptr, void (*fct)(void *), void *param)
       CFRunLoopAddTimer(CFRunLoopGetMain(), timer, kCFRunLoopCommonModes);
     }
 
+  return (0);
+}
+
+
+int mlx_destroy_display(mlx_ptr_t *mlx_ptr)
+{
+  mlx_loop_hook(mlx_ptr, NULL, NULL);
+  if (mlx_ptr->loop_observer)
+    {
+      CFRunLoopObserverInvalidate(mlx_ptr->loop_observer);
+      CFRelease(mlx_ptr->loop_observer);
+      mlx_ptr->loop_observer = NULL;
+    }
+  while (mlx_ptr->img_list)
+    mlx_destroy_image(mlx_ptr, mlx_ptr->img_list);
+  mlx_ptr->font = NULL;
   return (0);
 }
