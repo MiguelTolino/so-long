@@ -1,46 +1,65 @@
+/* ************************************************************************** */
+/*                                                                            */
+/*                                                        :::      ::::::::   */
+/*   cleanup.c                                          :+:      :+:    :+:   */
+/*                                                    +:+ +:+         +:+     */
+/*   By: migueltolino <migueltolino@student.42.fr>  +#+  +:+       +#+        */
+/*                                                +#+#+#+#+#+   +#+           */
+/*   Created: 2026/11/13 12:00:00 by migueltolino      #+#    #+#             */
+/*   Updated: 2026/11/13 12:00:00 by migueltolino     ###   ########.fr       */
+/*                                                                            */
+/* ************************************************************************** */
+
 #include "so_long.h"
 
-// Function to free the map structure
-void free_map(t_map *map) {
-    for (int i = 0; i < map->height; i++) {
-        free(map->map[i]);
-    }
-    free(map->map);
+static void	free_grid(t_map *map)
+{
+	int	i;
+
+	i = 0;
+	while (map->grid && map->grid[i])
+	{
+		free(map->grid[i]);
+		i++;
+	}
+	free(map->grid);
+	map->grid = NULL;
 }
 
-// Function to free a single sprite image
-void free_sprite_image(void *mlx, t_img *sprite) {
-    if (sprite->img) {
-        mlx_destroy_image(mlx, sprite->img);
-    }
+static void	destroy_images(t_game *game)
+{
+	int	i;
+
+	i = 0;
+	while (i < SPR_COUNT)
+	{
+		if (game->sprites[i].ptr)
+			mlx_destroy_image(game->mlx, game->sprites[i].ptr);
+		i++;
+	}
+	if (game->frame.ptr)
+		mlx_destroy_image(game->mlx, game->frame.ptr);
 }
 
-// Function to free all sprite images
-void free_sprites(t_mlx *mlx) {
-    free_sprite_image(mlx->mlx, &mlx->sprites.player);
-    free_sprite_image(mlx->mlx, &mlx->sprites.wall);
-    free_sprite_image(mlx->mlx, &mlx->sprites.collectible);
-    free_sprite_image(mlx->mlx, &mlx->sprites.exit);
-    free_sprite_image(mlx->mlx, &mlx->sprites.empty);
-    free_sprite_image(mlx->mlx, &mlx->sprites.terrain);
+void	cleanup(t_game *game)
+{
+	if (game->clear_extra)
+		game->clear_extra(game);
+	free_grid(&game->map);
+	if (game->mlx)
+	{
+		destroy_images(game);
+		if (game->win)
+			mlx_destroy_window(game->mlx, game->win);
+		mlx_destroy_display(game->mlx);
+		free(game->mlx);
+		game->mlx = NULL;
+	}
 }
 
-// Function to destroy MiniLibX resources
-void destroy_mlx(t_mlx *mlx) {
-    free_sprites(mlx);
-    if (mlx->img.img) {
-        mlx_destroy_image(mlx->mlx, mlx->img.img);
-    }
-    if (mlx->win) {
-        mlx_destroy_window(mlx->mlx, mlx->win);
-    }
-    if (mlx->mlx) {
-        free(mlx->mlx);
-    }
-}
-
-// Function to clean up all resources
-void cleanup(t_map *map, t_mlx *mlx) {
-    free_map(map);
-    destroy_mlx(mlx);
+int	close_game(t_game *game)
+{
+	cleanup(game);
+	exit(EXIT_SUCCESS);
+	return (0);
 }
